@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Giochi.noi</title>
+<meta name="claude:search" content="Prototipo di una libreria di giochi da tavolo per un gruppo di amici. Si cercano e filtrano i giochi, si apre la scheda con galleria di foto e si segnano i proprietari con meeple colorati.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e4efe8;--card:#fff;--ink:#14332b;--line:#14332b;--acc:#f2b134;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10271f;--card:#18382d;--ink:#eef6f0;--line:#8fb8a5}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10271f;--card:#18382d;--ink:#eef6f0;--line:#8fb8a5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Nunito Sans",sans-serif;text-align:center}
+main{max-width:1400px;margin:auto;padding:16px}
+h1,h2{font-family:"Baloo 2",sans-serif;margin:0}
+h1{font-size:clamp(2.6rem,11vw,4rem)}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 14px;max-width:100%}
+button{cursor:pointer;font-weight:700}
+.main{background:var(--acc);color:#14332b;border-color:#14332b}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 24px}
+#grid{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.game{width:min(100%,270px);background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px}
+.ph{display:block;width:100%;aspect-ratio:1;padding:0;overflow:hidden;background:#2b6a8f}
+.ph img,.ph svg{width:100%;height:100%;object-fit:cover;display:block}
+.name{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px}
+.logo{height:48px;display:flex;justify-content:center;align-items:center;font:800 1.3rem "Baloo 2",sans-serif}
+.logo img{max-height:48px;max-width:100%}
+.meeple{width:26px;height:26px;flex:none}
+footer{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:32px}
+
+input[type=color]{width:44px;height:36px;padding:2px}
+dialog{width:min(94vw,520px);max-height:90%;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:16px;text-align:center}
+dialog::backdrop{background:#0009}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;aspect-ratio:1;margin:12px 0}
+.car>*{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:12px 0}
+dt{text-align:right;font-weight:700}dd{margin:0;text-align:left}
+a{color:inherit}
+.up{display:block;margin:8px 0}.up input{width:100%}
+.f{display:grid;gap:8px;margin:12px 0}.f label{display:grid;gap:2px;font-weight:700}.f input,.f select{width:100%}
+.u{display:flex;gap:6px;justify-content:center;align-items:center;width:100%}
+.wrap{position:relative}.e{position:absolute;right:-6px;top:-6px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#14332b;font-weight:800;display:grid;place-items:center}
+.game{display:flex;flex-direction:column;gap:10px}
+.logo{height:110px;font-size:2rem;line-height:1.1}.logo img{max-height:110px;object-fit:contain}
+.desc{margin:0;font-size:.95rem}.own{display:flex;justify-content:center;gap:8px;margin-top:auto;min-height:32px}.own .meeple{width:32px;height:32px}
+textarea{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px;width:100%}
+.game{border-color:#9aa5a0}.game{width:min(100%,440px);aspect-ratio:1;container-type:inline-size;border-width:6px;padding:8px;overflow:hidden;display:block}
+.game.reg{border-color:#22a84a}
+.game .logo{height:14cqw;font-size:8cqw;white-space:nowrap;overflow:hidden;margin-bottom:2cqw}.game .logo img{max-height:14cqw}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:2.5cqw}.cols>div{min-width:0}
+.game .ph{border-width:2px}.arr{position:absolute;top:50%;transform:translateY(-50%);padding:0 2cqw;font-size:5cqw;opacity:.85}
+.game .ic{font-size:5.5cqw;margin:2cqw 0}.game .own{flex-wrap:wrap;gap:1cqw;min-height:0}.game .own .meeple{width:8cqw;height:8cqw}
+.game .desc{font-size:3.1cqw;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:13;overflow:hidden}
+.game .xl{font-size:2.9cqw;margin-top:2cqw;gap:0}.xl div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details{margin:0 0 20px}summary{cursor:pointer;font-weight:700}#fl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.ths{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.th{width:130px;display:grid;gap:4px}.th img{width:130px;height:130px;object-fit:contain}.th button{padding:4px;font-size:.85rem}
+.ic{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:1.7rem;line-height:1.2}.ic small{display:block;font-size:.65rem;line-height:1.15;overflow-wrap:anywhere}
+.xl{font-size:.8rem;display:grid;gap:2px}.xl i,.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:4px;border:1px solid var(--ink)}
+.game .logo{height:25cqw;font-size:12cqw}.game .logo img{max-height:25cqw;width:100%;height:100%;object-fit:contain}
+.game .ic{gap:.5cqw}.game .ic small{font-size:2.1cqw}
+.game .own .meeple{width:4cqw;height:4cqw}
+.game .desc{font-size:3cqw;text-align:justify;hyphens:auto;-webkit-line-clamp:11}
+.game .full{display:block;margin:1.5cqw auto 0;font-size:2.8cqw;padding:.5cqw 2.5cqw}
+footer{gap:4px 12px;align-items:center;font-size:.85rem}footer span{display:flex;align-items:center;gap:3px}footer .meeple{width:18px;height:18px}footer button{padding:4px 10px}
+.usr{display:grid;gap:6px;border:2px solid var(--line);border-radius:10px;padding:8px;margin:8px 0}.usr select{flex:1;min-width:0}.usr input:not([type=color]){flex:1;min-width:0}
+canvas.cr{width:100%;touch-action:none;cursor:move;border:2px dashed var(--line);border-radius:8px}dialog input[type=range]{width:100%}
+dialog .car{overflow:hidden}dialog .arr{font-size:22px;padding:6px 14px}video{width:100%;max-height:300px}
+.usr .mates{display:grid;gap:6px}.mates select{width:100%}
+.xl .lk{border:0;background:none;padding:0;font:inherit;font-weight:400;text-decoration:underline;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logo img{width:100%;height:100%;object-fit:contain}
+.game .logo{padding:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Giochi.noi</h1>
+<p>La libreria della nostra Gilda</p>
+<div class="bar">
+ <button class="main" id="add">Aggiungi un gioco</button>
+ <input id="q" type="search" placeholder="Cerca un gioco" aria-label="Cerca un gioco">
+ 
+</div>
+<details><summary>Filtri</summary><div id="fl"><select id="n" aria-label="Giocatori"><option value="0">Quanti siete?</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option></select><select id="dm" aria-label="Durata massima"><option value="">Durata massima</option><option value="15">fino a 15 min</option><option value="30">fino a 30 min</option><option value="45">fino a 45 min</option><option value="60">fino a 60 min</option><option value="90">fino a 90 min</option><option value="120">fino a 120 min</option><option value="180">fino a 180 min</option></select><select id="tipo" aria-label="Tipologia"><option value="">Tipologia</option></select><select id="ow" aria-label="Chi lo possiede"><option value="">Chi lo possiede</option></select><select id="aut" aria-label="Autore"><option value="">Autore</option></select><select id="dis" aria-label="Disegnatore"><option value="">Disegnatore</option></select><select id="it" aria-label="Distributore"><option value="">Distributore</option></select><select id="anno" aria-label="Anno"><option value="">Anno</option></select><label><input type="checkbox" id="rg"> Regolamento italiano</label><label><input type="checkbox" id="xp"> Con espansione</label><button id="rs" type="button">Azzera filtri</button></div></details>
+<p id="msg" role="status"></p>
+<div id="grid"></div>
+<p>Il bordo verde indica che c’è il regolamento in italiano.</p>
+<footer id="leg"></footer>
+</main>
+<dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const F={name:'Nome italiano',en:'Nome inglese',aut:'Autori (separati da virgola)',dis:'Disegnatori (separati da virgola)',it:'Distributore italiano',ed:'Editore originale',anno:'Anno',gioc:'Giocatori (es. 2-4)',dur:'Durata (minuti)',eta:'Età',tipo:'Tipologia',bgg:'Link BGG'};
+let S={users:[{id:1,n:'Simone',c:'#d93a3a'},{id:2,n:'Amico 1',c:'#2f6fdb'},{id:3,n:'Amica 2',c:'#f2b134'}],games:[{id:1,name:'Magic Five',en:'Got Five!',aut:'Yoann Levet',dis:'Mathieu Clauss, Simon Douchy',it:'Ghenos Games',ed:'Blue Orange',anno:'2026',gioc:'2-4',dur:'15',eta:'8+',tipo:'Deduzione',bgg:'https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=got+five',base:0,isExp:false,own:[1],gal:[]}]};
+const DESC='Magic Five è un gioco di logica e deduzione. Non ha una vera storia: la sfida è svelare un codice segreto. Sul tuo supporto ci sono cinque tessere numerate, ordinate dalla più bassa alla più alta. Gli altri le vedono, tu no! L’obiettivo è indovinarle per primo. Al tuo turno scopri una nuova tessera e ne usi una per chiedere un indizio a un vicino: dove si colloca tra i tuoi numeri, oppure un confronto tra simboli. Segni tutto sulla plancia ed escludi le possibilità. Puoi annunciare la soluzione in qualsiasi momento, ma se sbagli anche un solo numero sei eliminato. Regole semplici e partite di circa quindici minuti.',OLD='Magic Five è un gioco di deduzione. Non ha una vera storia: la sfida è svelare un codice segreto. Davanti a ognuno ci sono cinque numeri, su tessere che vanno da 1 a 60. Gli altri li vedono, tu no! Il tuo obiettivo è scoprirli prima degli avversari. Turno dopo turno si scoprono nuove tessere e si raccolgono indizi dagli altri, poi si ragiona e si escludono le possibilità segnandole sulla propria plancia. Quando ti senti sicuro puoi dichiarare i tuoi numeri, ma hai un solo tentativo: se sbagli sei eliminato. Regole semplici, partite veloci di circa quindici minuti, tanta logica e suspense.';
+const BGG='https://boardgamegeek.com/boardgame/453526/got-five';
+let db,online=null,queue=Promise.resolve(),known={},knownU='';
+async function toUrl(src){let blob=src;if(typeof src==='string'){const[m,d]=src.split(',');blob=new Blob([Uint8Array.from(atob(d),c=>c.charCodeAt(0))],{type:m.slice(5).split(';')[0]})}return(await online.assets.upload(blob)).url}
+const local=s=>typeof s==='string'&&s.startsWith('data:');
+async function externalize(g){
+ const up=async s=>{if(!local(s))return s;if(!online.assets)throw new Error('non hai il permesso di caricare file.');return toUrl(s)};
+ g.cover=await up(g.cover||'');g.logo=await up(g.logo||'');for(let i=0;i<g.gal.length;i++)g.gal[i]=await up(g.gal[i]);
+ if(g.video&&g.video.blob){if(!online.assets)throw new Error('non hai il permesso di caricare file.');g.video={file:true,url:await toUrl(g.video.blob)}}
+ for(const k of['pdfIt','pdfEn'])if(g[k]&&g[k].blob){if(!online.assets)throw new Error('non hai il permesso di caricare file.');g[k]={name:g[k].name,url:await toUrl(g[k].blob)}}
+}
+async function push(){
+ const u=JSON.stringify(S.users);if(u!==knownU){await online.db.doc('meta/users').set({list:JSON.parse(u)});knownU=u}
+ for(const g of[...S.games]){await externalize(g);const j=JSON.stringify(g);if(known[g.id]!==j){await online.db.doc('games/'+g.id).set(JSON.parse(j));known[g.id]=j}}
+ for(const id of Object.keys(known))if(!S.games.some(g=>String(g.id)===id)){await online.db.doc('games/'+id).delete();delete known[id]}
+ draw();
+}
+function receive(snap){
+ const seen=new Set();
+ snap.docs.forEach(s=>{const x=JSON.parse(JSON.stringify(s.data()));x.gal=x.gal||[];x.own=x.own||[];const id=String(x.id);seen.add(id);const g=S.games.find(y=>String(y.id)===id);
+  if(!g){if(!(id in known)){S.games.push(x);known[id]=JSON.stringify(x)}}else if(JSON.stringify(g)===known[id]){Object.keys(g).forEach(k=>delete g[k]);Object.assign(g,x);known[id]=JSON.stringify(g)}});
+ if(!snap.metadata.fromCache)S.games=S.games.filter(g=>{const id=String(g.id);if(seen.has(id)||JSON.stringify(g)!==known[id])return true;delete known[id];return false});
+ draw();
+}
+async function connect(hadLocal){
+ try{const d=await claude.use('db');if(!d){say('Archivio online non disponibile: vedi i dati di questo dispositivo.');return}
+  const assets=await claude.use('assets');
+  const[u,gs]=await Promise.all([d.doc('meta/users').get(),d.collection('games').get()]);
+  if(!u.exists&&u.metadata.fromCache)throw 0;
+  const mine={users:S.users,games:S.games};let done=false;try{done=!!localStorage.getItem('gn-copiato')}catch(e){}
+  const cloud=gs.docs.map(s=>JSON.parse(JSON.stringify(s.data())));cloud.forEach(x=>{x.gal=x.gal||[];x.own=x.own||[];known[x.id]=JSON.stringify(x)});
+  online={db:d,assets};
+  if(u.exists){S.users=JSON.parse(JSON.stringify(u.data().list));knownU=JSON.stringify(S.users)}
+  const custom=mine.games.length>1||mine.games.some(g=>g.cover||g.logo||g.pdfIt||g.pdfEn||g.gal.length||g.own.join()!=='1')||mine.users.map(x=>x.n).join()!=='Simone,Amico 1,Amica 2';
+  if(hadLocal&&custom&&!done){
+   S.games=cloud.map(x=>JSON.parse(JSON.stringify(x)));
+   mine.users.forEach(m=>{const c=S.users.find(x=>x.id===m.id);if(!c)S.users.push(m);else if(/^Amic[oa] \d$/.test(c.n)){c.n=m.n;c.c=m.c}});
+   for(const g of mine.games){const c=S.games.find(x=>x.id===g.id||x.name.toLowerCase()===g.name.toLowerCase());if(!c){S.games.push(g);continue}
+    for(const k of['cover','logo','pdfIt','pdfEn','video'])if(!c[k]&&g[k])c[k]=g[k];if(!c.gal.length)c.gal=g.gal||[];c.own=[...new Set([...c.own,...g.own])]}
+   say('Copio online i giochi di questo dispositivo, attendi…');await push();try{localStorage.setItem('gn-copiato','1')}catch(e){}say('Copia online completata.');
+  }else if(u.exists||cloud.length)S.games=cloud;
+  d.collection('games').onSnapshot(receive);
+  d.doc('meta/users').onSnapshot(s=>{if(s.exists&&JSON.stringify(S.users)===knownU){S.users=JSON.parse(JSON.stringify(s.data().list));knownU=JSON.stringify(S.users);legend();draw()}});
+  legend();draw();
+ }catch(e){say('Copia o lettura online non riuscita: i dati di questo dispositivo sono al sicuro, riapri la pagina per riprovare.')}
+}
+const open=()=>new Promise(r=>{try{const q=indexedDB.open('giochinoi',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const say=t=>$('#msg').textContent=t;
+function save(){if(online){queue=queue.then(push).catch(e=>say('Salvataggio online non riuscito: '+(e.message||'riprova.')));return}try{const t=db.transaction('s','readwrite');t.objectStore('s').put(S,'s');t.onabort=()=>say('Salvataggio non riuscito.')}catch(e){say('Su questo dispositivo le modifiche non vengono salvate.')}}
+let gid=0;
+const colors=o=>o.cs||[o.c];
+const meeple=o=>{const c=colors(o),id='mp'+(++gid);return `<svg class="meeple" viewBox="0 0 24 24" role="img" aria-label="${esc(o.n)}">${c.length>1?`<defs><linearGradient id="${id}">${c.map((x,i)=>`<stop offset="${i/c.length}" stop-color="${x}"/><stop offset="${(i+1)/c.length}" stop-color="${x}"/>`).join('')}</linearGradient></defs>`:''}<path fill="${c.length>1?`url(#${id})`:c[0]}" stroke="currentColor" d="M12 2a3.500 3.500 0 0 1 3.300 4.800C19 8 23 9.500 23 11.500c0 1.500-2 2-5 2.300L21.500 22h-7L12 17l-2.500 5h-7L6 13.800c-3-.3-5-.8-5-2.300C1 9.500 5 8 8.700 6.800A3.500 3.500 0 0 1 12 2z"/></svg>`};
+const groups=()=>Object.values(S.users.reduce((m,u)=>{const k=u.casa||'u'+u.id,o=m[k]||(m[k]={ids:[],names:[],cs:[]});o.ids.push(u.id);o.names.push(u.n);o.cs.push(u.c);o.n=o.names.join(' + ');return m},{}));
+const owners=g=>groups().filter(o=>o.ids.some(i=>g.own.includes(i)));
+const dot=o=>{const c=colors(o);return c.length>1?`conic-gradient(${c.map((x,i)=>`${x} ${i/c.length*100}% ${(i+1)/c.length*100}%`).join()})`:c[0]};
+const logo=g=>g.logo?`<img src="${g.logo}" alt="${esc(g.name)}">`:esc(g.name);
+const cover=g=>g.cover?`<img src="${g.cover}" alt="Copertina">`:`<svg viewBox="0 0 100 100"><text x="50" y="62" font-size="36" text-anchor="middle" fill="#fff" font-weight="800">${esc(g.name.slice(0,2))}</text></svg>`;
+const basi=x=>x.bases||(x.base?[x.base]:[]);
+const exps=g=>S.games.filter(x=>x.isExp&&basi(x).includes(g.id)).sort((a,b)=>(+a.anno||9999)-(+b.anno||9999));
+const icons=g=>g.icons?`<div class="ic">${g.icons.filter(x=>x.i).map(x=>`<span title="${esc(x.t)}">${esc(x.i)}<small>${esc(x.t)}</small></span>`).join('')}</div>`:'';
+const expList=g=>{const E=exps(g);return E.length?`<div class="xl"><b>Espansioni:</b>${E.slice(0,E.length>3?2:3).map(x=>`<div><button class="lk" data-g="${x.id}">${esc(x.name)}${owners(x).map(u=>`<i style="background:${dot(u)}" title="${esc(u.n)}"></i>`).join('')}</button></div>`).join('')}${E.length>3?'<div>... e altre</div>':''}</div>`:''};
+function fits(g,n){if(!n)return true;const m=(g.gioc||'').match(/\d+/g);return !!m&&n>=+m[0]&&n<=+m[m.length-1]}
+const parts=v=>String(v||'').split(',').map(s=>s.trim()).filter(Boolean);
+const num=v=>(String(v||'').match(/\d+/g)||[]).map(Number);
+function options(){
+ for(const k of['tipo','aut','dis','it','anno']){const el=$('#'+k),cur=el.value;el.length=1;[...new Set(S.games.flatMap(g=>parts(g[k])))].sort((a,b)=>a.localeCompare(b,'it')).forEach(v=>el.add(new Option(v,v)));el.value=cur;if(el.selectedIndex<0)el.value=''}
+ const o=$('#ow'),c=o.value;o.length=1;groups().forEach(u=>o.add(new Option(u.n,u.ids[0])));o.value=c;if(o.selectedIndex<0)o.value='';
+}
+function match(g){
+ const dm=+$('#dm').value,ow=+$('#ow').value,d=num(g.dur);
+ return (!dm||(d.length&&d[d.length-1]<=dm))&&(!ow||owners(g).some(o=>o.ids.includes(ow)))&&['tipo','aut','dis','it','anno'].every(k=>!$('#'+k).value||parts(g[k]).includes($('#'+k).value))&&(!$('#rg').checked||g.pdfIt)&&(!$('#xp').checked||exps(g).length)
+}
+function draw(){
+ options();
+ const q=$('#q').value.trim().toLowerCase(),n=+$('#n').value;
+ const L=S.games.filter(g=>!(g.isExp&&S.games.some(b=>basi(g).includes(b.id)))&&[g,...exps(g)].some(x=>[x.name,x.en,x.aut,x.dis,x.it,x.tipo,x.descr].join(' ').toLowerCase().includes(q))&&fits(g,n)&&match(g)).sort((a,b)=>a.name.localeCompare(b.name,'it'));
+ $('#grid').innerHTML=L.map(g=>`<article class="game${g.pdfIt?' reg':''}"><div class="logo">${logo(g)}</div><div class="cols"><div><div class="wrap"><button class="ph" data-g="${g.id}" aria-label="Apri ${esc(g.name)}">${cover(g)}</button>${g.gal.length&&g.cover?`<button class="arr" data-s="-1" data-id="${g.id}" style="left:2px" aria-label="Foto precedente">&lt;</button><button class="arr" data-s="1" data-id="${g.id}" style="right:2px" aria-label="Foto successiva">&gt;</button>`:''}</div>${icons(g)}<div class="own">${owners(g).map(meeple).join('')}</div></div><div><p class="desc">${esc(g.descr)}</p>${expList(g)}<button class="full" data-g="${g.id}">Scheda completa</button></div></div></article>`).join('')||'<p>Nessun gioco trovato.</p>';
+ const pos={};$$('[data-s]').forEach(b=>b.onclick=()=>{const g=S.games.find(x=>x.id==b.dataset.id),L=[g.cover,...g.gal],i=pos[g.id]=((pos[g.id]||0)+ +b.dataset.s+L.length)%L.length;b.parentNode.querySelector('.ph img').src=L[i]});
+ $$('[data-g]').forEach(b=>b.onclick=()=>card(S.games.find(g=>g.id==b.dataset.g)));
+}
+function legend(){
+ $('#leg').innerHTML=groups().map(o=>`<span>${meeple(o)}${esc(o.n)}</span>`).join('')+'<button id="mu">Modifica utenti</button>';
+ $('#mu').onclick=users;
+}
+const matesOf=u=>u.casa?S.users.filter(x=>x!==u&&x.casa===u.casa):[];
+function mates(u){const m=matesOf(u);return `<div class="mates">${Array.from({length:Math.min(m.length+1,5)},(_,i)=>`<select data-m="${m[i]?m[i].id:''}" aria-label="Convivente ${i+2}"><option value="">${m[i]?'Togli convivente':i?'Aggiungi un altro convivente':'Vive per conto suo'}</option>${S.users.filter(x=>x!==u&&(x===m[i]||!m.includes(x))).map(x=>`<option value="${x.id}" ${x===m[i]?'selected':''}>Vive con ${esc(x.n)}</option>`).join('')}</select>`).join('')}</div>`}
+function users(){
+ d().innerHTML=`<h2>Utenti</h2>${S.users.map(u=>`<div class="usr" data-u="${u.id}"><div class="u"><input value="${esc(u.n)}" aria-label="Nome"><input type="color" value="${u.c}" aria-label="Colore"></div>${mates(u)}<div class="u"><button>Elimina</button></div></div>`).join('')}<div class="bar"><button id="nu">Aggiungi utente</button><button class="main" id="x">Fatto</button></div>`;
+ const done=()=>{refresh();users()};
+ $$('.usr').forEach(row=>{const get=()=>S.users.find(x=>x.id==row.dataset.u),[n,c]=row.querySelectorAll('input'),b=row.querySelector('button');
+  n.onchange=()=>{const u=get();u.n=n.value.trim()||u.n;done()};c.onchange=()=>{get().c=c.value;done()};
+  row.querySelectorAll('select').forEach(s=>s.onchange=()=>{const u=get(),old=S.users.find(x=>x.id==s.dataset.m),p=S.users.find(x=>x.id==s.value);if(old)delete old.casa;if(p){u.casa=u.casa||'c'+Date.now();p.casa=u.casa}S.users.forEach(x=>{if(x.casa&&!matesOf(x).length)delete x.casa});done()});
+  b.onclick=()=>{if(b.textContent==='Elimina'){b.textContent='Confermi?';return}const u=get();S.users=S.users.filter(x=>x!==u);S.games.forEach(g=>g.own=g.own.filter(i=>i!==u.id));done()}});
+ $('#nu').onclick=()=>{S.users.push({id:Date.now(),n:'Nuovo utente',c:'#7a4fc9'});done()};
+ $('#x').onclick=()=>d().close();show();
+}
+function refresh(){save();legend();draw()}
+const d=()=>$('#dlg');
+const show=()=>{if(!d().open)d().showModal()};
+function video(g){const v=g.video;if(!v)return '';
+ if(v.file)return `<p><b>Videotutorial</b></p><video controls playsinline src="${esc(v.url||URL.createObjectURL(v.blob))}"></video>`;
+ return /^https:\/\//.test(v.url)?`<p><a href="${esc(v.url)}" target="_blank" rel="noopener">▶ Guarda il videotutorial</a></p>`:''}
+function card(g){
+ d().innerHTML=`<div class="logo">${logo(g)}</div><div class="wrap"><div class="car"></div>${g.gal.length&&g.cover?'<button class="arr" id="pv" style="left:2px" aria-label="Foto precedente">&lt;</button><button class="arr" id="nx" style="right:2px" aria-label="Foto successiva">&gt;</button>':''}</div><p id="pos"></p>${video(g)}${icons(g)}<p class="desc">${esc(g.descr)}</p><dl>${Object.entries(F).filter(([k])=>k!=='name'&&k!=='bgg').map(([k,l])=>`<dt>${l.split(' (')[0]}</dt><dd>${esc(g[k])||'—'}</dd>`).join('')}</dl>
+ ${/^https:\/\//.test(g.bgg)?`<p><a href="${esc(g.bgg)}" target="_blank" rel="noopener">Apri BoardGameGeek</a></p>`:''}
+ <div class="bar">${[['pdfIt','Regolamento italiano'],['pdfEn','Regolamento inglese']].map(([k,l])=>g[k]?`<button data-p="${k}">Scarica: ${l}</button>`:`<span>${l}: non caricato</span>`).join('')}</div>
+ <div class="bar">${g.isExp?S.games.filter(b=>basi(g).includes(b.id)).map(b=>`<button class="main" data-x="${b.id}">← Torna a ${esc(b.name)}</button>`).join(''):''}${exps(g).map(x=>`<button data-x="${x.id}">Espansione: ${esc(x.name)}</button>`).join('')}</div>
+ <div class="bar"><button id="ed">Modifica</button><button id="fill">Completa i dati mancanti</button><button class="main" id="x">Chiudi</button></div><div class="own">${owners(g).map(meeple).join('')}</div><p>${owners(g).map(u=>esc(u.n)).join(', ')}</p>`;
+ const sl=[cover(g),...g.gal.map(s=>`<img src="${s}" alt="Foto">`)];let at=0;const go=k=>{at=(at+k+sl.length)%sl.length;d().querySelector('.car').innerHTML=sl[at];$('#pos').textContent=sl.length>1?`${at+1} di ${sl.length}`:''};go(0);if($('#pv')){$('#pv').onclick=()=>go(-1);$('#nx').onclick=()=>go(1)}
+ $('#x').onclick=()=>d().close();$('#ed').onclick=()=>form(g);$('#fill').onclick=e=>complete(g,e.target);
+ $$('[data-x]').forEach(b=>b.onclick=()=>card(S.games.find(x=>x.id==b.dataset.x)));
+ $$('[data-p]').forEach(b=>b.onclick=async()=>{const f=g[b.dataset.p];try{const dl=await claude.use('downloads');await dl.save({filename:f.name,data:f.blob||await(await fetch(f.url)).blob()})}catch(e){b.textContent='Download non riuscito'}});
+ show();
+}
+const small=(file,png)=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL(png?'image/png':'image/jpeg',.8))};im.onerror=no;im.src=URL.createObjectURL(file)});
+const turn=(src,deg)=>new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.height;c.height=im.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(im,0,0);ok(c.toDataURL('image/jpeg',.85))};im.src=src});
+const crop=(src,isLogo)=>new Promise((res,no)=>{const im=new Image();im.onerror=no;im.onload=()=>{
+ const W=800,H=isLogo?400:800,base=(isLogo?Math.min:Math.max)(W/im.width,H/im.height),m=document.createElement('dialog');
+ m.innerHTML=`<h2>Ritaglia</h2><p>Trascina per centrare, usa il cursore per lo zoom.</p><canvas class="cr" width="${W}" height="${H}"></canvas><input type="range" min="0.3" max="4" step="0.01" value="1" aria-label="Zoom"><div class="bar"><button data-c="0">Centra</button><button data-c="n">Annulla</button><button class="main" data-c="ok">Applica</button></div>`;
+ document.body.append(m);const c=m.querySelector('canvas'),z=m.querySelector('input'),x=c.getContext('2d');let X=0,Y=0,last=null;
+ const paint=()=>{x.clearRect(0,0,W,H);if(!isLogo){x.fillStyle='#fff';x.fillRect(0,0,W,H)}const s=base*z.value;x.drawImage(im,(W-im.width*s)/2+X,(H-im.height*s)/2+Y,im.width*s,im.height*s)};
+ const end=v=>{m.close();m.remove();res(v)};
+ c.onpointerdown=e=>{last=e;c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>last=null;
+ c.onpointermove=e=>{if(!last)return;const k=W/c.clientWidth;X+=(e.clientX-last.clientX)*k;Y+=(e.clientY-last.clientY)*k;last=e;paint()};
+ z.oninput=paint;m.oncancel=()=>end(null);
+ m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const a=b.dataset.c;if(a==='0'){X=Y=0;z.value=1;paint()}else end(a==='ok'?c.toDataURL(isLogo?'image/png':'image/jpeg',.88):null)});
+ paint();m.showModal()};im.src=src});
+function form(g,note=''){
+ const isNew=!S.games.includes(g),bases=S.games.filter(x=>!x.isExp&&x!==g);
+ let ph=[g.cover,...g.gal].filter(Boolean),main=g.cover||ph[0];
+ d().innerHTML=`<h2>${isNew?'Controlla e salva':'Modifica'}</h2><p id="note">${esc(note)}</p><form class="f">${Object.entries(F).map(([k,l])=>`<label>${l}<input name="${k}" value="${esc(g[k])}" ${k==='name'?'required':''}></label>`).join('')}
+ <label>Descrizione (circa 50 parole)<textarea name="descr" rows="7">${esc(g.descr)}</textarea></label>
+ <label><span><input type="checkbox" name="isExp" ${g.isExp?'checked':''} style="width:auto"> È un’espansione</span></label>
+ <div>Giochi base (anche più di uno)<div class="bar">${bases.map(b=>`<span><input type="checkbox" name="bases" value="${b.id}" ${basi(g).includes(b.id)?'checked':''} style="width:auto"> ${esc(b.name)}</span>`).join('')||'Nessuno in libreria'}</div></div>
+ <div>Icone (simbolo e parola)${[0,1,2,3,4].map(i=>`<div class="u"><input name="ii" value="${esc(g.icons?.[i]?.i)}" style="width:4.5em" aria-label="Simbolo ${i+1}"><input name="it_" value="${esc(g.icons?.[i]?.t)}" aria-label="Parola ${i+1}"></div>`).join('')}</div>
+ <div>Chi lo possiede<div class="bar">${groups().map(u=>`<span><input type="checkbox" name="own" value="${u.ids}" ${u.ids.some(i=>g.own.includes(i))?'checked':''} style="width:auto"> ${esc(u.n)}</span>`).join('')}</div></div>
+ <label>Videotutorial: link (es. YouTube)<input type="url" name="vurl" value="${esc(g.video&&!g.video.file?g.video.url:'')}" placeholder="https://"></label>
+ <label>oppure carica un video (max 32 MB)${g.video?.file?' ✓ caricato':''}<input type="file" name="vfile" accept="video/*"></label>${g.video?.file?'<label><span><input type="checkbox" name="vdel" style="width:auto"> Togli il video caricato</span></label>':''}
+ <div class="ths"></div><label>Aggiungi foto<input type="file" name="add" accept="image/*" multiple></label>
+ ${[['pdfIt','Regolamento italiano (PDF)','application/pdf'],['pdfEn','Regolamento inglese (PDF)','application/pdf'],['logo','Logo PNG','image/*']].map(([k,l,a])=>`<label>${l}${g[k]?' ✓ caricato':''}<input type="file" name="${k}" accept="${a}"></label>`).join('')}
+ <button type="button" id="cl">Ritaglia e zoom del logo</button>
+ <button class="main">Salva</button><button type="button" id="x">Annulla</button>${isNew?'':'<button type="button" id="del">Elimina gioco</button>'}</form>`;
+ const f=d().querySelector('form'),el=f.elements,bad=()=>$('#note').textContent='Un file non è leggibile: scegline un altro.';
+ const thumbs=()=>{const box=f.querySelector('.ths');box.innerHTML=ph.map((s,i)=>`<div class="th"><img src="${s}" alt="Foto ${i+1}"><button type="button" data-a="m" data-i="${i}">${s===main?'★ Copertina':'Usa come copertina'}</button><button type="button" data-a="r" data-i="${i}">Ruota</button><button type="button" data-a="c" data-i="${i}">Ritaglia e zoom</button><button type="button" data-a="x" data-i="${i}">Togli</button></div>`).join('');
+  box.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const i=+b.dataset.i,s=ph[i];if(b.dataset.a==='m')main=s;else if(b.dataset.a==='c'){try{const n=await crop(s);if(n){ph[i]=n;if(main===s)main=n}}catch(e){bad()}}else if(b.dataset.a==='x'){ph.splice(i,1);if(main===s)main=ph[0]}else{ph[i]=await turn(s);if(main===s)main=ph[i]}thumbs()})};
+ thumbs();
+ let lg=g.logo||'';el.logo.onchange=async()=>{try{if(el.logo.files[0])lg=await small(el.logo.files[0],true)}catch(e){bad()}};
+ $('#cl').onclick=async()=>{if(!lg){$('#cl').textContent='Prima carica un logo';return}try{lg=await crop(lg,true)||lg}catch(e){bad()}};
+ el.add.onchange=async()=>{try{for(const x of el.add.files)ph.push(await small(x));main=main||ph[0];thumbs()}catch(e){bad()}el.add.value=''};
+ $('#x').onclick=()=>d().close();
+ if(!isNew)$('#del').onclick=e=>{if(e.target.textContent!=='Confermi?'){e.target.textContent='Confermi?';return}S.games=S.games.filter(x=>x!==g);d().close();refresh()};
+ f.onsubmit=async e=>{e.preventDefault();const v=new FormData(f);
+  try{const up={logo:lg};const vf=el.vfile.files[0],vu=v.get('vurl').trim();
+   if(vf&&vf.size>32*1048576){$('#note').textContent='Il video supera i 32 MB: usa un link.';$('#note').scrollIntoView();return}
+   if(vf)up.video={file:true,blob:vf};else if(vu)up.video={file:false,url:vu};else up.video=g.video?.file&&!el.vdel?.checked?g.video:null;
+   for(const k of['pdfIt','pdfEn']){const x=el[k].files[0];if(x)up[k]={name:x.name,blob:x}}
+   Object.keys(F).forEach(k=>g[k]=v.get(k).trim());g.descr=v.get('descr').trim();g.dv=2;g.bases=v.getAll('bases').map(Number);g.base=0;g.isExp=el.isExp.checked||g.bases.length>0;const tx=v.getAll('it_');g.icons=v.getAll('ii').map((s,i)=>({i:s.trim(),t:tx[i].trim()}));g.own=v.getAll('own').flatMap(x=>x.split(',')).map(Number);
+   const i=ph.indexOf(main);g.cover=main||'';g.gal=ph.filter((s,j)=>j!==i);Object.assign(g,up);
+   if(isNew)S.games.push(g);refresh();card(g)}catch(err){bad()}};
+ show();
+}
+async function ask(p){const s=await claude.use('sample');return s.json(p,{webSearch:true})}
+const fillPrompt=t=>`Gioco da tavolo o espansione: ${JSON.stringify(t)}. Usa soprattutto BoardGameGeek e DungeonDice.it e controlla che i dati siano di questo preciso titolo (non di giochi dal nome simile). Rispondi solo con un oggetto JSON con chiavi ${Object.keys(F).join(', ')}, espansione (true/false), basi (array dei nomi italiani dei giochi base), icone (array di 5 oggetti {"i": una sola emoji, "t": una o due parole in italiano}: 1 tipo di gioco (es. 🥳 party, ⚙️ german), 2 componente o dinamica principale (carte, dadi, domino, raccolta materiali), 3-5 tema e meccaniche che aiutano a ricordare il gioco), descr (in italiano, circa 50 parole, mai più di 55, con parole tue, per giocatori occasionali: inizia con "Siete..." e racconta chi sono i giocatori e cosa devono fare (se il gioco non ha ambientazione, inventane una leggera partendo da componenti e meccaniche), poi obiettivo, dinamica e tipo di gioco). Significato: ${JSON.stringify(F)}. Valori stringa (tranne basi e icone); lascia "" se non sei sicuro, non inventare.`;
+const clean=a=>a.slice(0,5).map(x=>({i:String(x?.i||''),t:String(x?.t||'')}));
+function merge(g,r){Object.keys(F).concat('descr').forEach(k=>{if(!g[k]&&r[k])g[k]=String(r[k])});if(!g.icons?.some(x=>x.i)&&Array.isArray(r.icone))g.icons=clean(r.icone);if(r.espansione===true&&!g.isExp){g.isExp=true;const names=[].concat(r.basi||[]).map(x=>String(x).toLowerCase());g.bases=S.games.filter(x=>x!==g&&names.includes(x.name.toLowerCase())).map(x=>x.id)}}
+async function complete(g,btn){btn.disabled=true;btn.textContent='Cerco, può volerci un minuto…';
+ try{const c={...g};merge(c,await ask(fillPrompt([g.name,g.en,g.anno,g.bgg].filter(Boolean).join(' | '))));if(!d().open||!btn.isConnected)return;
+  const k=Object.keys(F).concat('descr','icons','isExp','bases'),before={...g};Object.assign(g,Object.fromEntries(k.map(x=>[x,c[x]])));form(g,'Ho riempito i campi vuoti: controllali e salva.');
+  k.forEach(x=>g[x]=before[x])}
+ catch(e){btn.textContent='Ricerca non disponibile ora'}}
+function add(){
+ d().innerHTML=`<h2>Aggiungi un gioco</h2><form class="f"><label>Nome del gioco o dell’espansione<input name="t" required></label><button class="main">Cerca e compila</button><button type="button" id="man">Aggiungi a mano</button><button type="button" id="x">Annulla</button></form><p id="st" role="status"></p><div class="bar" id="res"></div>`;
+ const f=d().querySelector('form'),blank=name=>({id:Date.now(),name,own:[],gal:[],base:0,isExp:false});let run=0;
+ $('#x').onclick=()=>{run++;d().close()};$('#man').onclick=()=>{run++;form(blank(f.elements.t.value.trim()),'Compila i campi che vuoi.')};show();
+ const alive=n=>n===run&&d().open&&f.isConnected;
+ f.onsubmit=async e=>{e.preventDefault();const t=f.elements.t.value.trim();if(!t)return;
+  const old=S.games.find(g=>[g.name,g.en].some(x=>(x||'').toLowerCase()===t.toLowerCase()));if(old)return card(old);
+  const n=++run;$('#res').innerHTML='';$('#st').textContent='Cerco i titoli, può volerci un minuto…';
+  try{const L=await ask(`Cerca su BoardGameGeek e DungeonDice.it i giochi da tavolo o le espansioni che corrispondono a ${JSON.stringify(t)}. Rispondi solo con un array JSON di massimo 4 oggetti {"titolo","anno","editore"}, il più probabile per primo.`);
+   if(!alive(n))return;if(!L.length)throw 0;$('#st').textContent='Qual è il tuo? Se non c’è, usa “Aggiungi a mano”.';
+   $('#res').innerHTML=L.slice(0,4).map((x,i)=>`<button data-i="${i}">${esc(x.titolo)} (${esc(x.anno)}, ${esc(x.editore)})</button>`).join('');
+   $$('#res button').forEach(b=>b.onclick=async()=>{const x=L[b.dataset.i],m=++run;$('#res').innerHTML='';$('#st').textContent='Compilo la scheda…';
+    const g=blank('');let note='Controlla i dati prima di salvare.';
+    try{merge(g,await ask(fillPrompt(`${x.titolo} (${x.anno}, ${x.editore})`)))}catch(e){note='Compilazione non riuscita: completa a mano.'}
+    g.name=g.name||String(x.titolo);if(alive(m))form(g,note)})}
+  catch(err){if(alive(n))$('#st').textContent='Non ho trovato nulla o la ricerca non è disponibile. Riprova o aggiungi a mano.'}};
+}
+$('#q').oninput=draw;$$('#fl select,#fl input').forEach(x=>x.onchange=draw);
+$('#rs').onclick=()=>{$('#q').value='';$$('#fl select').forEach(x=>x.value='');$$('#fl input').forEach(x=>x.checked=false);draw()};$('#add').onclick=add;
+(async()=>{let had=false;db=await open();if(db)await new Promise(r=>{const q=db.transaction('s').objectStore('s').get('s');q.onsuccess=()=>{if(q.result){S=q.result;had=true}r()};q.onerror=r});const m=S.games.find(g=>g.id===1);if(m){if(!m.descr||m.descr===OLD)m.descr=DESC;if(!m.bgg||m.bgg.includes('geeksearch'))m.bgg=BGG}if(m&&m.dv!==2){m.descr='Siete investigatori davanti a un codice segreto: cinque numeri che tutti vedono, tranne voi! Scoprite tessere, chiedete indizi ai vicini ed escludete le possibilità. Vince chi annuncia per primo la sequenza esatta, ma un solo errore vi elimina. Deduzione semplice, veloce e piena di suspense.';m.dv=2;save()}if(m&&!m.icons){m.icons=[['🧠','Logica'],['🔢','Tessere numerate'],['🙈','Non vedi i tuoi'],['❓','Indizi'],['❌','Un solo tentativo']].map(([i,t])=>({i,t}));save()}legend();draw();await connect(had);rewrite()})();
+async function rewrite(){
+ const L=S.games.filter(g=>g.dv!==2||!g.icons);if(!L.length)return;say('Aggiorno riassunti e icone…');
+ for(const g of L){try{const x=await ask(`Gioco da tavolo ${JSON.stringify([g.name,g.en,g.anno,g.aut].filter(Boolean).join(' | '))}. Controlla su BoardGameGeek o DungeonDice.it che sia questo. Rispondi solo con un oggetto JSON {"descr": "...", "icone": [...]} con icone (array di 5 oggetti {"i": una sola emoji, "t": una o due parole in italiano}: 1 tipo di gioco (es. 🥳 party, ⚙️ german), 2 componente o dinamica principale (carte, dadi, domino, raccolta materiali), 3-5 tema e meccaniche che aiutano a ricordare il gioco), e descr in italiano, circa 50 parole, mai più di 55, con parole tue, per giocatori occasionali: inizia con "Siete..." e racconta chi sono i giocatori e cosa devono fare (se il gioco non ha ambientazione, inventane una leggera partendo da componenti e meccaniche), poi obiettivo, dinamica e tipo di gioco.`);if(x.descr&&g.dv!==2){g.descr=String(x.descr);g.dv=2}if(!g.icons&&Array.isArray(x.icone))g.icons=clean(x.icone);save();draw()}catch(e){say('Riassunti non aggiornati: riproverò alla prossima apertura.');return}}
+ say('Schede aggiornate.');
+}
+const trimmed=new Map();
+function trim(src){if(!trimmed.has(src))trimmed.set(src,new Promise(ok=>{const im=new Image();im.onerror=()=>ok(src);im.onload=()=>{try{const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0);const p=x.getImageData(0,0,W,H).data;let l=W,t=H,r=-1,b=-1;
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=(j*W+i)*4;if(p[k+3]>40&&(p[k]<242||p[k+1]<242||p[k+2]<242)){if(i<l)l=i;if(i>r)r=i;if(j<t)t=j;if(j>b)b=j}}
+ if(r<0)return ok(src);const o=document.createElement('canvas');o.width=r-l+1;o.height=b-t+1;o.getContext('2d').drawImage(c,l,t,o.width,o.height,0,0,o.width,o.height);ok(o.toDataURL('image/png'))}catch(e){ok(src)}};im.src=src}));return trimmed.get(src)}
+new MutationObserver(()=>$$('.logo img:not([data-t])').forEach(async i=>{i.dataset.t=1;i.src=await trim(i.getAttribute('src'))})).observe(document.body,{childList:true,subtree:true});
+</script>
+</body>
+</html>
